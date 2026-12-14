@@ -30,7 +30,7 @@
     })();
     var PREVIEW = false;                                  // true: nothing is sent (demo mode, logs the payload to the console)
     // n8n webhook on OS Design's server: saves the request to the leads sheet and sends the confirmation emails
-    var FORMSPREE_ENDPOINT = "https://osdesign.duckdns.org/webhook/castros-pedido";
+    var WEBHOOK_URL = "https://osdesign.duckdns.org/webhook/castros-pedido";
     var WHATSAPP = "258878665180";                        // the one WhatsApp number used across the site
     var WHATSAPP_SHOWN = "+258 87 866 5180";
     var PAY = {                                           // EDIT: confirm wallets + account holder name
@@ -1198,7 +1198,7 @@
         };
         if (PREVIEW) { console.info("[contacto] payload (preview, not sent):", payload); setTimeout(done, 1100); return; }
         var se = $("#sendError"); if (se) se.hidden = true;
-        fetch(FORMSPREE_ENDPOINT, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        fetch(WEBHOOK_URL, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(payload) })
             .then(function (r) { if (!r.ok) throw new Error(r.status); done(); })
             .catch(function (err) {
                 console.error("[contacto] send failed:", err);
@@ -1250,7 +1250,7 @@
             codigo_transaccao: ($("#f-txn") || {}).value || "",
             mensagem: $("#f-msg").value.trim(), idioma: state.lang,
             resumo: plainSummary(),
-            _gotcha: ($("#f-hp") || {}).value || ""   // Formspree drops the submission if a bot fills this
+            _gotcha: ($("#f-hp") || {}).value || ""   // honeypot: the n8n "Validar" node answers OK but saves nothing if this is filled
         };
     }
 
